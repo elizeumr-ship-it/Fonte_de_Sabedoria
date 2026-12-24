@@ -10,24 +10,39 @@ import kotlin.random.Random
 class ShuffledProverbQueueTest {
 
     @Test
-    fun repositoryContainsAtLeastSixtyUniqueProverbs() {
+    fun repositoryContainsAtLeastOneHundredFiftyUniqueProverbs() {
         val all = ProverbsRepository.allProverbs
-        assertTrue("Esperado pelo menos 60 provérbios, encontrado ${all.size}", all.size >= 60)
+        assertTrue("Esperado pelo menos 150 provérbios, encontrado ${all.size}", all.size >= 150)
 
         val uniqueReferences = all.map { it.chapter to it.verse }.toSet()
-        assertEquals("Não deve haver versículos duplicados", all.size, uniqueReferences.size)
+        assertEquals("Não deve haver versículos duplicados por capítulo e versículo", all.size, uniqueReferences.size)
+
+        val uniqueTexts = all.map { it.text.trim() }.toSet()
+        assertEquals("Não deve haver textos duplicados", all.size, uniqueTexts.size)
+
         assertTrue(all.all { it.text.isNotBlank() && it.chapter in 1..31 && it.verse > 0 })
         assertTrue(all.none { it.theme == ProverbTheme.TODOS })
     }
 
     @Test
-    fun everySpecificThemeHasProverbs() {
-        ProverbTheme.entries
+    fun repositoryCoversAllThirtyOneChapters() {
+        val coveredChapters = ProverbsRepository.allProverbs.map { it.chapter }.toSet()
+        val missingChapters = (1..31).filter { it !in coveredChapters }
+        assertTrue("Todos os 31 capítulos devem estar cobertos; faltam: $missingChapters", missingChapters.isEmpty())
+    }
+
+    @Test
+    fun everySpecificThemeIsBalanced() {
+        val counts = ProverbTheme.entries
             .filter { it != ProverbTheme.TODOS }
-            .forEach { theme ->
-                val list = ProverbsRepository.proverbsFor(theme)
-                assertTrue("O tema ${theme.displayName} deve possuir provérbios", list.isNotEmpty())
+            .map { theme ->
+                val count = ProverbsRepository.proverbsFor(theme).size
+                assertTrue("O tema ${theme.displayName} deve possuir pelo menos 20 provérbios (atual: $count)", count >= 20)
+                count
             }
+
+        val spread = counts.max() - counts.min()
+        assertTrue("Os temas devem estar distribuídos de forma equilibrada (diferença atual: $spread)", spread <= 2)
     }
 
     @Test

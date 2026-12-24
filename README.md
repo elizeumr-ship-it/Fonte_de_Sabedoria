@@ -4,7 +4,7 @@ Aplicativo Android 100% offline desenvolvido em **Kotlin**, **Jetpack Compose** 
 
 ## Funcionalidades
 
-- **Base interna offline** com **72 versículos de Provérbios** distribuídos em 6 temas:
+- **Base interna offline** com **168 versículos distintos de Provérbios** (cobrindo todos os 31 capítulos), distribuídos igualmente entre 6 temas (28 por tema):
   - Sabedoria
   - Trabalho e Diligência
   - Palavras e Prudência
