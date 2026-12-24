@@ -6,6 +6,11 @@
     <string name="action_next_proverb">Próximo provérbio</string>
     <string name="copied_snackbar">Provérbio copiado para a área de transferência</string>
     <string name="share_chooser_title">Compartilhar provérbio</string>
+    <string name="share_option_text">Compartilhar Texto</string>
+    <string name="share_option_text_subtitle">Envia o versículo e a referência como mensagem</string>
+    <string name="share_option_image">Compartilhar Imagem</string>
+    <string name="share_option_image_subtitle">Gera um cartão estilizado pronto para compartilhar</string>
+    <string name="share_image_error">Não foi possível gerar a imagem. Tente novamente.</string>
     <string name="theme_all">Todos</string>
     <string name="proverb_progress">%1$d de %2$d vistos</string>
 </resources>

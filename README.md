@@ -16,7 +16,7 @@ Aplicativo Android 100% offline desenvolvido em **Kotlin**, **Jetpack Compose** 
 - **Cartão limpo e legível** com o texto em tipografia serifada, etiqueta discreta do tema e referência bíblica (ex.: `Provérbios 13:14`).
 - **Ações rápidas**:
   - **Copiar**: copia texto e referência para a área de transferência com confirmação via snackbar.
-  - **Compartilhar**: abre o menu nativo de compartilhamento do Android com texto e referência.
+  - **Compartilhar**: abre um menu rápido com duas opções: **Compartilhar Texto** (envio direto) ou **Compartilhar Imagem** (gera um cartão estilizado `1080×1350 px` via Canvas e compartilha com `FileProvider` a partir de `cacheDir`, sem exigir permissões de armazenamento).
 - **Botão flutuante `+`**: sorteia o próximo provérbio da fila embaralhada do tema selecionado.
 
 ## Compilação local
