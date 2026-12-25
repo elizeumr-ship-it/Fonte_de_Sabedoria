@@ -16,7 +16,7 @@ data class ProverbSelection(
  * seja repetido até que todos os versículos daquele tema tenham sido exibidos.
  */
 class ShuffledProverbQueue(
-    private val allProverbs: List<Proverb> = ProverbsRepository.allProverbs,
+    private val allProverbs: List<Proverb>,
     private val random: Random = Random.Default
 ) {
     private class ThemeQueueState(

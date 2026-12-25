@@ -86,7 +86,6 @@ import androidx.compose.ui.unit.sp
 import com.fontedesabedoria.app.R
 import com.fontedesabedoria.app.data.Proverb
 import com.fontedesabedoria.app.data.ProverbTheme
-import com.fontedesabedoria.app.data.ProverbsRepository
 import com.fontedesabedoria.app.share.ProverbShareHelper
 import com.fontedesabedoria.app.ui.theme.FonteDeSabedoriaTheme
 import kotlinx.coroutines.launch
@@ -628,11 +627,14 @@ private fun ProverbScreenPreview() {
         ProverbScreen(
             uiState = ProverbUiState(
                 selectedTheme = ProverbTheme.TODOS,
-                currentProverb = ProverbsRepository.allProverbs.first {
-                    it.chapter == 13 && it.verse == 14
-                },
+                currentProverb = Proverb(
+                    text = "Confia no SENHOR com todo o teu coração, e não te apoies no teu próprio entendimento.",
+                    chapter = 3,
+                    verse = 5,
+                    theme = ProverbTheme.FE_E_CONFIANCA
+                ),
                 seenCount = 1,
-                totalCount = ProverbsRepository.allProverbs.size
+                totalCount = 915
             ),
             onSelectTheme = {},
             onNextProverb = {}

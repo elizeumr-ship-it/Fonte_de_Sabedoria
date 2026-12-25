@@ -5,50 +5,99 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import kotlin.random.Random
 
 class ShuffledProverbQueueTest {
 
+    private val expectedCountsAllChapters = mapOf(
+        1 to 33,
+        2 to 22,
+        3 to 35,
+        4 to 27,
+        5 to 23,
+        6 to 35,
+        7 to 27,
+        8 to 36,
+        9 to 18,
+        10 to 32,
+        11 to 31,
+        12 to 28,
+        13 to 25,
+        14 to 35,
+        15 to 33,
+        16 to 33,
+        17 to 28,
+        18 to 24,
+        19 to 29,
+        20 to 30,
+        21 to 31,
+        22 to 29,
+        23 to 35,
+        24 to 34,
+        25 to 28,
+        26 to 28,
+        27 to 27,
+        28 to 28,
+        29 to 27,
+        30 to 33,
+        31 to 31
+    )
+
+    private fun loadAssetProverbs(): List<Proverb> {
+        val candidates = listOf(
+            File("src/main/assets/${ProverbsRepository.ASSET_FILE_NAME}"),
+            File("app/src/main/assets/${ProverbsRepository.ASSET_FILE_NAME}")
+        )
+        val file = candidates.firstOrNull { it.exists() }
+            ?: error("Arquivo ${ProverbsRepository.ASSET_FILE_NAME} não encontrado nos diretórios esperados")
+        return ProverbsJsonParser.parse(file.readText(Charsets.UTF_8))
+    }
+
     @Test
-    fun repositoryContainsAtLeastOneHundredFiftyUniqueProverbs() {
-        val all = ProverbsRepository.allProverbs
-        assertTrue("Esperado pelo menos 150 provérbios, encontrado ${all.size}", all.size >= 150)
+    fun jsonAssetContainsAllNineHundredFifteenUniqueVerses() {
+        val all = loadAssetProverbs()
+        assertEquals("O livro de Provérbios completo deve conter exatamente 915 versículos", 915, all.size)
 
         val uniqueReferences = all.map { it.chapter to it.verse }.toSet()
         assertEquals("Não deve haver versículos duplicados por capítulo e versículo", all.size, uniqueReferences.size)
-
-        val uniqueTexts = all.map { it.text.trim() }.toSet()
-        assertEquals("Não deve haver textos duplicados", all.size, uniqueTexts.size)
-
         assertTrue(all.all { it.text.isNotBlank() && it.chapter in 1..31 && it.verse > 0 })
         assertTrue(all.none { it.theme == ProverbTheme.TODOS })
     }
 
     @Test
-    fun repositoryCoversAllThirtyOneChapters() {
-        val coveredChapters = ProverbsRepository.allProverbs.map { it.chapter }.toSet()
-        val missingChapters = (1..31).filter { it !in coveredChapters }
-        assertTrue("Todos os 31 capítulos devem estar cobertos; faltam: $missingChapters", missingChapters.isEmpty())
+    fun allThirtyOneChaptersAreCompleteWithNoSkippedVerses() {
+        val all = loadAssetProverbs()
+        assertEquals((1..31).toSet(), all.map { it.chapter }.toSet())
+        expectedCountsAllChapters.forEach { (chapter, expectedCount) ->
+            val versesInChapter = all
+                .filter { it.chapter == chapter }
+                .map { it.verse }
+                .sorted()
+            assertEquals(
+                "Capítulo $chapter incompleto ou com saltos",
+                (1..expectedCount).toList(),
+                versesInChapter
+            )
+        }
     }
 
     @Test
-    fun everySpecificThemeIsBalanced() {
-        val counts = ProverbTheme.entries
+    fun everySpecificThemeHasProverbs() {
+        val all = loadAssetProverbs()
+        ProverbTheme.entries
             .filter { it != ProverbTheme.TODOS }
-            .map { theme ->
-                val count = ProverbsRepository.proverbsFor(theme).size
-                assertTrue("O tema ${theme.displayName} deve possuir pelo menos 20 provérbios (atual: $count)", count >= 20)
-                count
+            .forEach { theme ->
+                val count = all.count { it.theme == theme }
+                assertTrue("O tema ${theme.displayName} deve possuir provérbios (atual: $count)", count > 0)
             }
-
-        val spread = counts.max() - counts.min()
-        assertTrue("Os temas devem estar distribuídos de forma equilibrada (diferença atual: $spread)", spread <= 2)
     }
 
     @Test
     fun allThemeQueueShowsEveryVerseWithoutRepeatingInCycle() {
-        val queue = ShuffledProverbQueue(random = Random(42))
-        val total = ProverbsRepository.allProverbs.size
+        val all = loadAssetProverbs()
+        val queue = ShuffledProverbQueue(allProverbs = all, random = Random(42))
+        val total = all.size
         val seen = mutableSetOf<Proverb>()
 
         repeat(total) { index ->
@@ -63,9 +112,10 @@ class ShuffledProverbQueueTest {
 
     @Test
     fun nextCycleDoesNotRepeatLastVerseImmediately() {
-        val queue = ShuffledProverbQueue(random = Random(7))
+        val all = loadAssetProverbs()
+        val queue = ShuffledProverbQueue(allProverbs = all, random = Random(7))
         val theme = ProverbTheme.SABEDORIA
-        val total = ProverbsRepository.proverbsFor(theme).size
+        val total = all.count { it.theme == theme }
 
         var lastOfCycle: Proverb? = null
         repeat(5) {
@@ -87,7 +137,8 @@ class ShuffledProverbQueueTest {
 
     @Test
     fun queuesAreIndependentPerTheme() {
-        val queue = ShuffledProverbQueue(random = Random(99))
+        val all = loadAssetProverbs()
+        val queue = ShuffledProverbQueue(allProverbs = all, random = Random(99))
         val firstAll = queue.next(ProverbTheme.TODOS)
         val firstWork = queue.next(ProverbTheme.TRABALHO_E_DILIGENCIA)
 
@@ -98,9 +149,9 @@ class ShuffledProverbQueueTest {
 
     @Test
     fun initialOrderIsNotStrictlySequentialByChapter() {
-        val queue = ShuffledProverbQueue(random = Random(123))
-        val total = ProverbsRepository.allProverbs.size
-        val order = List(total) { queue.next(ProverbTheme.TODOS).proverb }
+        val all = loadAssetProverbs()
+        val queue = ShuffledProverbQueue(allProverbs = all, random = Random(123))
+        val order = List(all.size) { queue.next(ProverbTheme.TODOS).proverb }
 
         val strictlySequential = order.zipWithNext().all { (a, b) ->
             a.chapter < b.chapter || (a.chapter == b.chapter && a.verse <= b.verse)
@@ -110,8 +161,9 @@ class ShuffledProverbQueueTest {
 
     @Test
     fun proverbFormattingMatchesExpectedPattern() {
-        val proverb = ProverbsRepository.allProverbs.first { it.chapter == 13 && it.verse == 14 }
-        assertEquals("Provérbios 13:14", proverb.reference)
-        assertEquals("\"${proverb.text}\"\n— Provérbios 13:14", proverb.formattedForSharing)
+        val all = loadAssetProverbs()
+        val proverb = all.first { it.chapter == 3 && it.verse == 5 }
+        assertEquals("Provérbios 3:5", proverb.reference)
+        assertEquals("\"${proverb.text}\"\n— Provérbios 3:5", proverb.formattedForSharing)
     }
 }

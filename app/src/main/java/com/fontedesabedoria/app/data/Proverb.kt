@@ -10,7 +10,16 @@ enum class ProverbTheme(val displayName: String) {
     PALAVRAS_E_PRUDENCIA("Palavras e Prudência"),
     FAMILIA_E_AMIZADE("Família e Amizade"),
     INTEGRIDADE("Integridade"),
-    FE_E_CONFIANCA("Fé e Confiança")
+    FE_E_CONFIANCA("Fé e Confiança");
+
+    companion object {
+        fun fromJsonValue(value: String): ProverbTheme {
+            val normalized = value.trim()
+            return entries.firstOrNull {
+                it != TODOS && it.displayName.equals(normalized, ignoreCase = true)
+            } ?: throw IllegalArgumentException("Tema desconhecido no JSON: '$value'")
+        }
+    }
 }
 
 /**

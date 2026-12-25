@@ -1,6 +1,7 @@
 package com.fontedesabedoria.app.share
 
-import com.fontedesabedoria.app.data.ProverbsRepository
+import com.fontedesabedoria.app.data.Proverb
+import com.fontedesabedoria.app.data.ProverbTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -59,10 +60,15 @@ class ProverbImageSpecTest {
 
     @Test
     fun buildCacheFileNameIncludesReferenceAndTimestamp() {
-        val proverb = ProverbsRepository.allProverbs.first { it.chapter == 13 && it.verse == 14 }
+        val proverb = Proverb(
+            text = "Confia no SENHOR com todo o teu coração, e não te apoies no teu próprio entendimento.",
+            chapter = 3,
+            verse = 5,
+            theme = ProverbTheme.FE_E_CONFIANCA
+        )
         val fileName = ProverbImageSpec.buildCacheFileName(proverb, timestampMs = 1700000000000L)
 
-        assertEquals("proverbio_13_14_1700000000000.png", fileName)
+        assertEquals("proverbio_3_5_1700000000000.png", fileName)
         assertTrue(fileName.endsWith(".png"))
     }
 }

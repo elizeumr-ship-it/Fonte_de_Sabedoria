@@ -1,8 +1,10 @@
 package com.fontedesabedoria.app.ui
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import com.fontedesabedoria.app.data.Proverb
 import com.fontedesabedoria.app.data.ProverbTheme
+import com.fontedesabedoria.app.data.ProverbsRepository
 import com.fontedesabedoria.app.data.ShuffledProverbQueue
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,9 +21,11 @@ data class ProverbUiState(
     val availableThemes: List<ProverbTheme> = ProverbTheme.entries
 )
 
-class ProverbViewModel(
-    private val queue: ShuffledProverbQueue = ShuffledProverbQueue()
-) : ViewModel() {
+class ProverbViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val queue = ShuffledProverbQueue(
+        allProverbs = ProverbsRepository.load(application)
+    )
 
     private val _uiState = MutableStateFlow(createState(ProverbTheme.TODOS, advance = true))
     val uiState: StateFlow<ProverbUiState> = _uiState.asStateFlow()
